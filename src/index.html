@@ -42,10 +42,6 @@
       <button type="button" data-fiber="E-glass" role="radio">E-glass</button>
       <button type="button" data-fiber="carbon" role="radio">Carbon</button>
     </div>
-    <div class="control seg" role="radiogroup" aria-label="Matrix">
-      <button type="button" data-matrix="ogden" role="radio">Ogden</button>
-      <button type="button" data-matrix="neo_hooke" role="radio">Neo-Hooke</button>
-    </div>
     <dl id="readout" class="readout"></dl>
     <button type="button" id="open-current" class="link-btn">Open this run</button>
   </div>
@@ -83,8 +79,7 @@
           <caption>Constituents</caption>
           <thead><tr><th scope="col">Phase</th><th scope="col">Parameters</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Matrix, Ogden (N = 3)</th><td>&mu;<sub>1</sub> = 1.8729 MPa, &alpha;<sub>1</sub> = 0.364; &mu;<sub>2</sub> = 7.991 MPa, &alpha;<sub>2</sub> = 2.7063&times;10<sup>&minus;6</sup>; &mu;<sub>3</sub> = &minus;1.8446 MPa, &alpha;<sub>3</sub> = &minus;0.016588; D<sub>1</sub> = 5.6152&times;10<sup>&minus;3</sup> MPa<sup>&minus;1</sup></td></tr>
-            <tr><th scope="row">Matrix, Neo-Hooke</th><td>C<sub>10</sub> = 0.17809 MPa, same D<sub>1</sub> (&mu;<sub>m</sub> = 0.3562 MPa, &kappa;<sub>m</sub> = 1000 &mu;<sub>m</sub>)</td></tr>
+            <tr><th scope="row">Matrix, Neo-Hooke</th><td>C<sub>10</sub> = 0.17809 MPa, D<sub>1</sub> = 5.6152&times;10<sup>&minus;3</sup> MPa<sup>&minus;1</sup> (&mu;<sub>m</sub> = 0.3562 MPa from the Ogden fit of Dal et al. 2021, &kappa;<sub>m</sub> = 1000 &mu;<sub>m</sub>)</td></tr>
             <tr><th scope="row">Fiber, E-glass</th><td>E<sub>f</sub> = 72.3 GPa, &nu;<sub>f</sub> = 0.22</td></tr>
             <tr><th scope="row">Fiber, carbon</th><td>E<sub>f</sub> = 228 GPa, &nu;<sub>f</sub> = 0.30 (idealized as isotropic)</td></tr>
           </tbody>
@@ -100,16 +95,18 @@
   <section id="design" aria-labelledby="h-design">
     <h2 id="h-design"><span class="num">2</span>Study design</h2>
     <p class="sec-ref">Paper, Section 5.1</p>
-    <p>A <em>configuration</em> is one cell: one fiber, one matrix and one fiber volume fraction. The study crosses
-      15 fractions (&rho;<sub>f</sub>&nbsp;=&nbsp;0 to 0.7 in steps of 0.05) with 2 fibers and 2 matrices, which gives
-      <b>60 configurations</b>. Each runs the six virtual tests of step&nbsp;1, so <b>360 FE computations</b> give the 60 stiffness matrices.
+    <p>A <em>configuration</em> is one cell: one fiber and one fiber volume fraction. The study crosses
+      15 fractions (&rho;<sub>f</sub>&nbsp;=&nbsp;0 to 0.7 in steps of 0.05) with 2 fibers, which gives
+      <b>30 configurations</b>. Each runs the six virtual tests of step&nbsp;1, so <b>180 FE computations</b> give the 30 stiffness matrices.
       At &rho;<sub>f</sub>&nbsp;=&nbsp;0 the cell is pure matrix; it is computed in each fiber series. Click a cell to select that configuration.</p>
     <div class="scroll"><table class="matrix" id="design-matrix"></table></div>
   </section>
 
   <section id="mesh" aria-labelledby="h-mesh">
     <h2 id="h-mesh"><span class="num">3</span>Mesh check</h2>
-    <p class="sec-ref">Paper, Section 5.1. Carbon fiber, Ogden matrix, seven element sizes from <i>s</i>/12.5 to <i>s</i>/100</p>
+    <p class="sec-ref">Paper, Section 5.1. Carbon fiber, seven element sizes from <i>s</i>/12.5 to <i>s</i>/100. The mesh check was
+      computed with the matrix in the Ogden form of the same fit, which has the same initial moduli: in these linear analyses the two forms give the
+      same stiffness to within 0.012&nbsp;%</p>
     <p>Magnitude of the change of the five stiffness components from which the parameters are identified, relative to the finest mesh <i>h</i>&nbsp;=&nbsp;<i>s</i>/100, as in the paper. The dashed line is the selected size <i>s</i>/50; finer meshes lie in the shaded region.
       Halving it changes C<sub>11</sub> by at most 0.12&nbsp;%, C<sub>44</sub> by at most 0.17&nbsp;%, and C<sub>12</sub>, C<sub>23</sub> and C<sub>66</sub> by at most 0.02&nbsp;%;
       &gamma;&nbsp;=&nbsp;C<sub>23</sub>&nbsp;&minus;&nbsp;C<sub>12</sub> changes by 0.13&nbsp;% at &rho;<sub>f</sub>&nbsp;=&nbsp;0.05.</p>
@@ -174,7 +171,7 @@
       <div>
         <p>The results of Section&nbsp;5 as tables, for reproducing the figures and the identification.</p>
         <ul class="downloads">
-          <li><a href="data/stiffness.csv" download>stiffness.csv</a><span>Effective stiffness of the 60 configurations and the transverse-isotropy residuals</span></li>
+          <li><a href="data/stiffness.csv" download>stiffness.csv</a><span>Effective stiffness of the 30 configurations and the transverse-isotropy residuals</span></li>
           <li><a href="data/parameters.csv" download>parameters.csv</a><span>Parameters identified from FE and their closed-form values, per configuration</span></li>
           <li><a href="data/mesh_convergence.csv" download>mesh_convergence.csv</a><span>C<sub>11</sub>, C<sub>12</sub>, C<sub>23</sub>, C<sub>44</sub> and C<sub>66</sub> on the seven meshes of the mesh check</span></li>
         </ul>

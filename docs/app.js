@@ -19,7 +19,7 @@ const TESTS = [
 ];
 
 const XL = 'fiber volume fraction ρ<tspan baseline-shift="sub" font-size="8">f</tspan>';
-const state = { i: 8, fiber: 'carbon', matrix: 'ogden', study: 'main', sort: null, test: 0, logy: true };
+const state = { i: 8, fiber: 'carbon', matrix: 'neo_hooke', study: 'main', sort: null, test: 0, logy: true };
 let SITE = null;
 const $ = (s, el = document) => el.querySelector(s);
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -188,7 +188,7 @@ function renderLedger() {
   const g = hybridGain().find((x) => x.p === 'mu_T');
   const steps = [
     ['model', 'Cell and virtual tests', '6 tests', 'One strain state each; every test gives one column of C'],
-    ['design', 'Study design', `${n} configurations`, '15 fiber fractions &times; 2 fibers &times; 2 matrices'],
+    ['design', 'Study design', `${n} configurations`, '15 fiber fractions &times; 2 fibers'],
     ['mesh', 'Mesh check', '<i>h</i> = <i>s</i>/50', `Within 0.17&nbsp;% of the finest of ${nm / 3} meshes, <i>s</i>/100`],
     ['stiffness', 'Effective stiffness', `e<sub>TI</sub> &le; ${pct(eti, 2)}`, 'Every C is transversely isotropic'],
     ['parameters', 'Identification', '5 parameters', '&lambda;, &mu;<sub>T</sub>, &mu;<sub>L</sub>, &gamma;, &beta; read directly off C'],
@@ -204,8 +204,8 @@ function renderTests() {
   const t = TESTS[state.test];
   $('#test-view').setAttribute('aria-labelledby', `tab-${state.test}`);
   $('#test-view').innerHTML = `<img src="img/fig_mises_${t.key}.png" alt="von Mises stress for the ${t.name.toLowerCase()} test ${t.sym}">
-    <figcaption><b>${t.name} ${t.sym}.</b> ${t.text} von Mises stress (MPa) in the matrix, carbon fiber in the Ogden matrix at ρ<sub>f</sub> = 0.5,
-    on the undeformed cell; each test has its own color scale.</figcaption>`;
+    <figcaption><b>${t.name} ${t.sym}.</b> ${t.text} von Mises stress in the matrix divided by 2μ<sub>m</sub>ε<sub>0</sub> = 3.6×10<sup>−4</sup> MPa, carbon fiber at ρ<sub>f</sub> = 0.5,
+    on the undeformed cell; all six tests on one color scale from 0 (blue) to 6.5 (red).</figcaption>`;
   $('#test-tabs').querySelectorAll('button').forEach((b, k) => {
     b.onclick = () => { state.test = k; renderTests(); $(`#tab-${k}`).focus(); };
     b.onkeydown = (e) => {
@@ -230,7 +230,7 @@ function renderMesh() {
         const ref = f(g[g.length - 1]);
         const selRow = near(g[0].rho, rho());
         return {
-          label: `ρ<sub>f</sub> = ${g[0].rho}`, tip: `carbon, Ogden, ρf = ${g[0].rho}`, color: col, opacity: [0.35, 0.65, 1][j], width: selRow ? 3 : 1.6, dots: true,
+          label: `ρ<sub>f</sub> = ${g[0].rho}`, tip: `carbon, ρf = ${g[0].rho}`, color: col, opacity: [0.35, 0.65, 1][j], width: selRow ? 3 : 1.6, dots: true,
           pts: g.map((c) => [0.05 / c.seed, 100 * Math.abs(f(c) / ref - 1), c]),
         };
       }),
@@ -255,7 +255,7 @@ function renderStiffness() {
 function renderResiduals() {
   const R = [['e_TI', 'e<sub>TI</sub>'], ['e_c', 'e<sub>c</sub>'], ['e_s', 'e<sub>s</sub>'], ['C13_C12', '|C<sub>13</sub>/C<sub>12</sub>&nbsp;&minus;&nbsp;1|'],
     ['C33_C22', '|C<sub>33</sub>/C<sub>22</sub>&nbsp;&minus;&nbsp;1|'], ['C55_C66', '|C<sub>55</sub>/C<sub>66</sub>&nbsp;&minus;&nbsp;1|']];
-  const rows = ['ogden', 'neo_hooke'].flatMap((m) => FIBERS.map((f) => [f, m]));
+  const rows = ['neo_hooke'].flatMap((m) => FIBERS.map((f) => [f, m]));
   const v = (k, x) => (k === 'e_TI' ? pct(x, 2) : fmt(x, 2));
   $('#resid-table').innerHTML = `<thead><tr><th class="l">Constituents</th>${R.map(([, h]) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([f, m]) =>
     `<tr><th class="l" scope="row">${MATRIX_NAME[m]}, ${f}</th>${R.map(([k]) => `<td>${v(k, Math.max(...cases(f, m).map((c) => c.checks[k])))}</td>`).join('')}</tr>`).join('')}</tbody>`;
@@ -324,7 +324,7 @@ function renderReadout() {
 
 /* ---------- study design ---------- */
 function renderDesign() {
-  const fams = [['E-glass', 'ogden'], ['E-glass', 'neo_hooke'], ['carbon', 'ogden'], ['carbon', 'neo_hooke']];
+  const fams = [['E-glass', 'neo_hooke'], ['carbon', 'neo_hooke']];
   const glyph = (c) => `<svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><polygon points="${hexPts(0, 0, 1)}" class="hx"/>${c.rho > 0 ? `<circle r="${fiberR(c.rho).toFixed(3)}" fill="${fcol(c.fiber)}"/>` : ''}</svg>`;
   const cur = current();
   $('#design-matrix').innerHTML = `<caption>Fiber volume fraction &rho;<sub>f</sub> across; one cell per configuration</caption><thead><tr><th class="l">Fiber, matrix</th>${RHO.map((r) => `<th>${r.toFixed(2)}</th>`).join('')}</tr></thead><tbody>${fams.map(([f, m]) =>

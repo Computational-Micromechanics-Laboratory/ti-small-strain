@@ -108,7 +108,9 @@ def main():
         os.makedirs(os.path.join(OUT, d), exist_ok=True)
 
     main_files, mesh_files = tgz(SNAP_MAIN), tgz(SNAP_MESH)
-    cases = [record(c) for c in jl(main_files, 'studies/STUDY-486d0f75.flow.json')['cases']]
+    # the paper's matrix is Neo-Hookean (since 2026-11-25); the study's Ogden runs (same initial moduli) are not shown
+    cases = [record(c) for c in jl(main_files, 'studies/STUDY-486d0f75.flow.json')['cases']
+             if c['config']['materials']['matrix']['model'] == 'neo_hooke']
     mcases = [record(c) for c in jl(mesh_files, 'studies/STUDY-bdfb3b99.flow.json')['cases']]
     main_ids = {x['id'] for x in cases}
     files = {}
@@ -117,7 +119,7 @@ def main():
         open(os.path.join(OUT, 'data/configurations', x['id'] + '.json'), 'w').write(files[x['id']])
 
     laws = []
-    for gid in ('GEN-bed55eb8', 'GEN-02682632', 'GEN-892745a1', 'GEN-f197ef0e'):
+    for gid in ('GEN-892745a1', 'GEN-f197ef0e'):          # closed forms of the Neo-Hooke families
         g = jl(main_files, 'laws/%s.json' % gid)
         fam = g['family']['config']['materials']
         laws.append(dict(matrix=fam['matrix']['model'], fiber=fiber_name(fam['fiber']['params']['E']),
@@ -151,10 +153,13 @@ def main():
               [[x['fiber'], x['matrix'], x['rho'], x['s_h'], x['h'], x['C'][0][0], x['C'][0][1], x['C'][1][2], x['C'][3][3], x['C'][5][5]]
                for x in sorted(mcases, key=order)])
 
-    for t, _ in TESTS:
-        p = os.path.join(PAPER, 'figures', 'fig_mises_%s.png' % t)
-        if os.path.exists(p):
-            shutil.copy(p, os.path.join(OUT, 'img', os.path.basename(p)))
+    strain = {'axial_ut': 'e11', 'transverse_axial_ut': 'e22', 'transverse_axial_33': 'e33',
+              'transverse_longitudinal_shear': 'g23', 'longitudinal_shear_13': 'g13', 'longitudinal_shear': 'g12'}
+    for t, _ in TESTS:            # the paper names the pictures by the prescribed strain (since 2026-11-18)
+        p = os.path.join(PAPER, 'figures', 'fig_mises_%s.png' % strain[t])
+        if not os.path.exists(p):
+            raise SystemExit('missing ' + p)
+        shutil.copy(p, os.path.join(OUT, 'img', 'fig_mises_%s.png' % t))
     hexpdf = os.path.join(PAPER, 'figures', 'fig_hexrve.pdf')
     if shutil.which('pdftocairo') and os.path.exists(hexpdf):
         subprocess.run(['pdftocairo', '-png', '-r', '240', '-singlefile', hexpdf, os.path.join(OUT, 'img', 'fig_hexrve')], check=True)
