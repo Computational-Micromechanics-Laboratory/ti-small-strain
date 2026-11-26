@@ -151,6 +151,13 @@ table { border-collapse: collapse; font: 14px/1.45 var(--sans); }
 .test-tabs button { text-align: left; font: 14px/1.35 var(--sans); background: none; border: 0; border-left: 3px solid transparent; margin-left: -2px; padding: 9px 12px; color: var(--muted); cursor: pointer; }
 .test-tabs button[aria-selected="true"] { border-left-color: var(--accent); color: var(--ink); background: var(--soft); }
 .test-tabs button b { display: block; font-weight: 500; color: var(--ink); }
+.meshes { margin: 22px 0 0; }
+.mesh-row { display: grid; grid-template-columns: 0.7fr 1fr 1fr 1fr; gap: 14px; align-items: end;
+  background: #fff; border: 1px solid var(--rule); border-radius: 4px; padding: 12px; }
+.mesh-row figure { margin: 0; }
+.mesh-row img { width: 100%; height: auto; display: block; }
+.mesh-row figcaption { font: 13px/1.4 var(--sans); color: #3a3f45; text-align: center; margin-top: 6px; }
+.meshes > figcaption { font: 14px/1.5 var(--sans); color: var(--muted); margin-top: 8px; max-width: 70ch; }
 .test-view { margin: 0; }
 .test-view img { width: 100%; max-width: 720px; height: auto; display: block; border-radius: 4px; background: #fff; }
 .test-view figcaption { font: 14px/1.5 var(--sans); color: var(--muted); margin-top: 8px; max-width: 70ch; }
@@ -259,5 +266,6 @@ table { border-collapse: collapse; font: 14px/1.45 var(--sans); }
   body { font-size: 16px; }
   .toolbar input[type=search] { min-width: 0; width: 100%; }
   .g3 { grid-template-columns: 1fr; }
+  .mesh-row { grid-template-columns: 1fr 1fr; }
   .flow .fk { font-size: 21px; }
 }

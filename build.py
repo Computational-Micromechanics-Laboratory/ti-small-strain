@@ -163,6 +163,13 @@ def main():
     hexpdf = os.path.join(PAPER, 'figures', 'fig_hexrve.pdf')
     if shutil.which('pdftocairo') and os.path.exists(hexpdf):
         subprocess.run(['pdftocairo', '-png', '-r', '240', '-singlefile', hexpdf, os.path.join(OUT, 'img', 'fig_hexrve')], check=True)
+    meshes = [os.path.join(PAPER, 'figures', 'fig_rvemesh_%s.pdf' % m) for m in ('3d', 'h4', 'h2', 'h1')]
+    for p in meshes:              # Fig. rvemesh of the paper (since 2026-11-26), vector PDF -> PNG
+        if not os.path.exists(p):
+            raise SystemExit('missing ' + p)
+        if shutil.which('pdftocairo'):
+            subprocess.run(['pdftocairo', '-png', '-scale-to', '1000', '-singlefile', p,
+                            os.path.join(OUT, 'img', os.path.basename(p)[:-4])], check=True)
     print('docs/: %d configurations, %d mesh configurations, %d closed-form curves' % (len(cases), len(mcases), len(laws)))
 
 
