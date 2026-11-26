@@ -10,12 +10,12 @@ const CH = { C11: 'C<sub>11</sub>', C22: 'C<sub>22</sub>', C12: 'C<sub>12</sub>'
 const PH = { lambda: '&lambda;', mu_L: '&mu;<sub>L</sub>', mu_T: '&mu;<sub>T</sub>', beta: '&beta;', gamma: '&gamma;', alpha: '&alpha;' };
 const PT = { lambda: 'λ', mu_L: 'μL', mu_T: 'μT', beta: 'β', gamma: 'γ', alpha: 'α' };
 const TESTS = [
-  { key: 'axial_ut', name: 'Axial tension', sym: 'ε̄₁₁', col: 1, text: 'Uniaxial strain along the fiber. Gives the first column of C: C11 and C12 = C13.' },
-  { key: 'transverse_axial_ut', name: 'Transverse tension', sym: 'ε̄₂₂', col: 2, text: 'Uniaxial strain across the fiber. Gives C22 and C23.' },
-  { key: 'transverse_axial_33', name: 'Transverse tension', sym: 'ε̄₃₃', col: 3, text: 'Uniaxial strain in the other transverse direction; checks C33 = C22 for transverse isotropy.' },
-  { key: 'transverse_longitudinal_shear', name: 'Transverse shear', sym: '2ε̄₂₃', col: 4, text: 'Pure shear in the plane of isotropy. Gives C44 = μT.' },
-  { key: 'longitudinal_shear_13', name: 'Longitudinal shear', sym: '2ε̄₁₃', col: 5, text: 'Simple shear along the fiber. Gives C55, which must equal C66.' },
-  { key: 'longitudinal_shear', name: 'Longitudinal shear', sym: '2ε̄₁₂', col: 6, text: 'Simple shear along the fiber. Gives C66 = μL.' },
+  { key: 'axial_ut', fib: '3.2×10<sup>5</sup>', name: 'Axial tension', sym: 'ε̄₁₁', col: 1, text: 'Uniaxial strain along the fiber. Gives the first column of C: C11 and C12 = C13.' },
+  { key: 'transverse_axial_ut', fib: '400', name: 'Transverse tension', sym: 'ε̄₂₂', col: 2, text: 'Uniaxial strain across the fiber. Gives C22 and C23.' },
+  { key: 'transverse_axial_33', fib: '400', name: 'Transverse tension', sym: 'ε̄₃₃', col: 3, text: 'Uniaxial strain in the other transverse direction; checks C33 = C22 for transverse isotropy.' },
+  { key: 'transverse_longitudinal_shear', fib: '2.0–6.6', name: 'Transverse shear', sym: '2ε̄₂₃', col: 4, text: 'Pure shear in the plane of isotropy. Gives C44 = μT.' },
+  { key: 'longitudinal_shear_13', fib: '3.2–3.7', name: 'Longitudinal shear', sym: '2ε̄₁₃', col: 5, text: 'Simple shear along the fiber. Gives C55, which must equal C66.' },
+  { key: 'longitudinal_shear', fib: '3.2–3.7', name: 'Longitudinal shear', sym: '2ε̄₁₂', col: 6, text: 'Simple shear along the fiber. Gives C66 = μL.' },
 ];
 
 const XL = 'fiber volume fraction ρ<tspan baseline-shift="sub" font-size="8">f</tspan>';
@@ -205,7 +205,8 @@ function renderTests() {
   $('#test-view').setAttribute('aria-labelledby', `tab-${state.test}`);
   $('#test-view').innerHTML = `<img src="img/fig_mises_${t.key}.png" alt="von Mises stress for the ${t.name.toLowerCase()} test ${t.sym}">
     <figcaption><b>${t.name} ${t.sym}.</b> ${t.text} von Mises stress in the matrix divided by 2μ<sub>m</sub>ε<sub>0</sub> = 3.6×10<sup>−4</sup> MPa, carbon fiber at ρ<sub>f</sub> = 0.5,
-    on the undeformed cell; all six tests on one color scale from 0 (blue) to 6.5 (red).</figcaption>`;
+    on the undeformed cell; all six tests on one color scale from 0 (blue) to 6.5 (red). The fiber is shown in gray;
+    its stress on the same measure is ${t.fib}.</figcaption>`;
   $('#test-tabs').querySelectorAll('button').forEach((b, k) => {
     b.onclick = () => { state.test = k; renderTests(); $(`#tab-${k}`).focus(); };
     b.onkeydown = (e) => {
